@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三角関数 攻略サイト（4-1〜4-5対応）</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #182230;
+      --muted: #5b677a;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --sin: #e11d48;
+      --cos: #0284c7;
+      --tan: #d97706;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --border: #e2e8f0;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 16px 14px 56px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .hidden { display: none !important; }
+
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 6px 0 12px;
+    }
+
+    canvas {
+      max-width: 100%;
+      background: #fafcff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .line-helper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin: 6px 0 8px;
+    }
+
+    .helper-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .helper-btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .angle-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin: 8px 0;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background: var(--accent-soft);
+      border-color: #93c5fd;
+    }
+
+    .slider-row {
+      width: 100%;
+      margin: 8px 0 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .readout-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .readout-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .readout-val {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .tip-box {
+      margin-top: 14px;
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+
+    .stage-select {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .stage-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stage-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #93c5fd;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .quiz-q {
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin: 10px 0 16px;
+      line-height: 1.6;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    @media (min-width: 560px) {
+      .choices {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .choice-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .choice-btn.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: #065f46;
+    }
+
+    .choice-btn.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-soft); color: #065f46; }
+    .feedback.ng { background: var(--danger-soft); color: #991b1b; }
+
+    .primary-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .note-block {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+
+    .note-block:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .note-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .note-list {
+      margin: 4px 0 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 8px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 5px;
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>三角関数 攻略サイト（4-1〜4-5）</h1>
+      <p class="subtitle">動径・弧度法・単位円・角の求め方・相互関係をステップでマスター</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabSim" type="button">1. 単位円シミュ</button>
+      <button class="tab-btn" id="tabQuiz" type="button">2. 4択ドリル</button>
+      <button class="tab-btn" id="tabSheet" type="button">3. ポイントまとめ</button>
+    </div>
+
+    <!-- 1. 単位円シミュレーター -->
+    <section class="panel" id="panelSim">
+      <div class="line-helper">
+        <button class="helper-btn active" data-line="none" type="button">直線ガイドなし</button>
+        <button class="helper-btn" data-line="y_neg_half" type="button">y = -1/2（sinθ=-1/2用）</button>
+        <button class="helper-btn" data-line="x_pos_inv_sqrt2" type="button">x = 1/√2（cosθ=1/√2用）</button>
+        <button class="helper-btn" data-line="y_neg_sqrt3x" type="button">y = -√3x（tanθ=-√3用）</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="unitCircle" width="330" height="330"></canvas>
+      </div>
+
+      <div class="angle-presets">
+        <button class="preset-btn" data-deg="0" type="button">0 (0°)</button>
+        <button class="preset-btn" data-deg="30" type="button">π/6 (30°)</button>
+        <button class="preset-btn" data-deg="45" type="button">π/4 (45°)</button>
+        <button class="preset-btn" data-deg="60" type="button">π/3 (60°)</button>
+        <button class="preset-btn" data-deg="90" type="button">π/2 (90°)</button>
+        <button class="preset-btn" data-deg="120" type="button">2π/3 (120°)</button>
+        <button class="preset-btn" data-deg="135" type="button">3π/4 (135°)</button>
+        <button class="preset-btn" data-deg="150" type="button">5π/6 (150°)</button>
+        <button class="preset-btn" data-deg="210" type="button">7π/6 (210°)</button>
+        <button class="preset-btn" data-deg="300" type="button">5π/3 (300°)</button>
+        <button class="preset-btn" data-deg="315" type="button">7π/4 (315°)</button>
+        <button class="preset-btn" data-deg="330" type="button">11π/6 (330°)</button>
+      </div>
+
+      <div class="slider-row">
+        <input type="range" id="angleSlider" min="-360" max="720" step="15" value="30" />
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout-card">
+          <div class="readout-label">角度 θ（0°〜360°換算 / 弧度）</div>
+          <div class="readout-val" id="angleOut">30° / π/6</div>
+        </div>
+        <div class="readout-card">
+          <div class="readout-label" style="color: var(--sin);">sin θ（点Pの y座標）</div>
+          <div class="readout-val" style="color: var(--sin);" id="sinOut">1/2</div>
+        </div>
+        <div class="readout-card">
+          <div class="readout-label" style="color: var(--cos);">cos θ（点Pの x座標）</div>
+          <div class="readout-val" style="color: var(--cos);" id="cosOut">√3/2</div>
+        </div>
+        <div class="readout-card">
+          <div class="readout-label" style="color: var(--tan);">tan θ（OPの傾き = y/x）</div>
+          <div class="readout-val" style="color: var(--tan);" id="tanOut">1/√3</div>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <strong>4-3・4-4のコツ：</strong><br>
+        ・<strong>sin θ = a</strong> → <strong>y = a</strong> の直線と単位円の交点を探す<br>
+        ・<strong>cos θ = a</strong> → <strong>x = a</strong> の直線と単位円の交点を探す<br>
+        ・<strong>tan θ = a</strong> → <strong>y = ax</strong> の直線と単位円の交点を探す
+      </div>
+    </section>
+
+    <!-- 2. 4択ドリル -->
+    <section class="panel hidden" id="panelQuiz">
+      <div class="stage-select">
+        <button class="stage-btn active" data-stage="all" type="button">全範囲ミックス</button>
+        <button class="stage-btn" data-stage="4-1" type="button">4-1 動径・一般角</button>
+        <button class="stage-btn" data-stage="4-2" type="button">4-2 弧度法・扇形</button>
+        <button class="stage-btn" data-stage="4-3" type="button">4-3 三角関数の値</button>
+        <button class="stage-btn" data-stage="4-4" type="button">4-4 値から角を求める</button>
+        <button class="stage-btn" data-stage="4-5" type="button">4-5 符号・相互関係</button>
+      </div>
+
+      <div id="quizPlay">
+        <div class="quiz-top">
+          <span class="badge" id="qProgress">第 1 問</span>
+          <span id="qScore">正解：0</span>
+        </div>
+        <div class="quiz-q" id="qText"></div>
+        <div class="choices" id="qChoices"></div>
+        <div class="feedback" id="qFeedback"></div>
+        <button class="primary-btn hidden" id="nextBtn" type="button">次の問題へ</button>
+      </div>
+
+      <div id="quizEnd" class="hidden" style="text-align:center; padding: 14px 4px;">
+        <span class="badge">セット完了！</span>
+        <h2 id="endScore" style="color:var(--accent); margin: 10px 0 6px;"></h2>
+        <p id="endMsg" style="color:var(--muted); font-size:0.9rem;"></p>
+        <button class="primary-btn" id="retryBtn" type="button">もう一度解く</button>
+      </div>
+    </section>
+
+    <!-- 3. ポイントまとめ -->
+    <section class="panel hidden" id="panelSheet">
+      <div class="note-block">
+        <div class="note-title">4-1 動径の表す角</div>
+        <ul class="note-list">
+          <li>始線 OX から回転する向き：<strong>正の角は反時計回り</strong>、<strong>負の角は時計回り</strong>。</li>
+          <li>一般角：<strong>α + 360° × n（n は整数）</strong>（通常は 0° ≦ α &lt; 360° にする）。</li>
+        </ul>
+      </div>
+
+      <div class="note-block">
+        <div class="note-title">4-2 弧度法</div>
+        <ul class="note-list">
+          <li>180° = π ラジアン。度数法 → 弧度法は <strong>× π/180</strong>。</li>
+          <li>扇形の弧の長さ <strong>l = rθ</strong>（＝ 2πr × θ/(2π)）、面積 <strong>S = (1/2)r²θ</strong>（＝ πr² × θ/(2π)）。</li>
+        </ul>
+      </div>
+
+      <div class="note-block">
+        <div class="note-title">4-3・4-4 三角関数の値と単位円</div>
+        <ul class="note-list">
+          <li>単位円（半径1）上の点 P(x, y) について、<strong>sin θ = y</strong>、<strong>cos θ = x</strong>、<strong>tan θ = y/x</strong>。</li>
+          <li>1/√2 や 1/√3 のように、分母を有理化せずにそのまま表す習慣もある。</li>
+        </ul>
+      </div>
+
+      <div class="note-block">
+        <div class="note-title">4-5 三角関数の相互関係</div>
+        <ul class="note-list">
+          <li><strong>sin²θ + cos²θ = 1</strong>、<strong>tan θ = sin θ / cos θ</strong>、<strong>1 + tan²θ = 1 / cos²θ</strong>。</li>
+          <li>sin²θ や cos²θ から平方根をとるときは、<strong>θ がどの象限にあるか</strong>で符号（＋/－）を決める。</li>
+        </ul>
+      </div>
+
+      <h3 style="margin: 16px 0 6px; font-size: 0.96rem;">有名角のまとめ表</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>θ</th>
+            <th>0</th>
+            <th>π/6 (30°)</th>
+            <th>π/4 (45°)</th>
+            <th>π/3 (60°)</th>
+            <th>π/2 (90°)</th>
+            <th>π (180°)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>sin θ</strong></td>
+            <td>0</td>
+            <td>1/2</td>
+            <td>1/√2</td>
+            <td>√3/2</td>
+            <td>1</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>cos θ</strong></td>
+            <td>1</td>
+            <td>√3/2</td>
+            <td>1/√2</td>
+            <td>1/2</td>
+            <td>0</td>
+            <td>-1</td>
+          </tr>
+          <tr>
+            <td><strong>tan θ</strong></td>
+            <td>0</td>
+            <td>1/√3</td>
+            <td>1</td>
+            <td>√3</td>
+            <td>なし</td>
+            <td>0</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const tabs = [
+      { btn: document.getElementById("tabSim"), panel: document.getElementById("panelSim") },
+      { btn: document.getElementById("tabQuiz"), panel: document.getElementById("panelQuiz") },
+      { btn: document.getElementById("tabSheet"), panel: document.getElementById("panelSheet") }
+    ];
+    tabs.forEach((t) => {
+      t.btn.addEventListener("click", () => {
+        tabs.forEach((x) => {
+          x.btn.classList.remove("active");
+          x.panel.classList.add("hidden");
+        });
+        t.btn.classList.add("active");
+        t.panel.classList.remove("hidden");
+      });
+    });
+
+    const canvas = document.getElementById("unitCircle");
+    const ctx = canvas.getContext("2d");
+    const slider = document.getElementById("angleSlider");
+    const angleOut = document.getElementById("angleOut");
+    const sinOut = document.getElementById("sinOut");
+    const cosOut = document.getElementById("cosOut");
+    const tanOut = document.getElementById("tanOut");
+
+    let guideLine = "none";
+    document.querySelectorAll(".helper-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".helper-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        guideLine = btn.dataset.line;
+        drawUnitCircle(Number(slider.value));
+      });
+    });
+
+    const tableByMod = {
+      0:   { rad: "0",      sin: "0",      cos: "1",      tan: "0" },
+      30:  { rad: "π/6",    sin: "1/2",    cos: "√3/2",   tan: "1/√3" },
+      45:  { rad: "π/4",    sin: "1/√2",   cos: "1/√2",   tan: "1" },
+      60:  { rad: "π/3",    sin: "√3/2",   cos: "1/2",    tan: "√3" },
+      90:  { rad: "π/2",    sin: "1",      cos: "0",      tan: "定義なし" },
+      120: { rad: "2π/3",   sin: "√3/2",   cos: "-1/2",   tan: "-√3" },
+      135: { rad: "3π/4",   sin: "1/√2",   cos: "-1/√2",  tan: "-1" },
+      150: { rad: "5π/6",   sin: "1/2",    cos: "-√3/2",  tan: "-1/√3" },
+      180: { rad: "π",      sin: "0",      cos: "-1",     tan: "0" },
+      210: { rad: "7π/6",   sin: "-1/2",   cos: "-√3/2",  tan: "1/√3" },
+      225: { rad: "5π/4",   sin: "-1/√2",  cos: "-1/√2",  tan: "1" },
+      240: { rad: "4π/3",   sin: "-√3/2",  cos: "-1/2",   tan: "√3" },
+      270: { rad: "3π/2",   sin: "-1",     cos: "0",      tan: "定義なし" },
+      300: { rad: "5π/3",   sin: "-√3/2",  cos: "1/2",    tan: "-√3" },
+      315: { rad: "7π/4",   sin: "-1/√2",  cos: "1/√2",   tan: "-1" },
+      330: { rad: "11π/6",  sin: "-1/2",   cos: "√3/2",   tan: "-1/√3" }
+    };
+
+    function drawUnitCircle(deg) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = 112;
+      const rad = (deg * Math.PI) / 180;
+      const px = cx + r * Math.cos(rad);
+      const py = cy - r * Math.sin(rad);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 軸
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(14, cy);
+      ctx.lineTo(w - 14, cy);
+      ctx.moveTo(cx, 14);
+      ctx.lineTo(cx, h - 14);
+      ctx.stroke();
+
+      // 単位円
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 直線ガイド
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 2;
+      if (guideLine === "y_neg_half") {
+        const yLine = cy + r * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(20, yLine);
+        ctx.lineTo(w - 20, yLine);
+        ctx.stroke();
+      } else if (guideLine === "x_pos_inv_sqrt2") {
+        const xLine = cx + r * (1 / Math.SQRT2);
+        ctx.beginPath();
+        ctx.moveTo(xLine, 20);
+        ctx.lineTo(xLine, h - 20);
+        ctx.stroke();
+      } else if (guideLine === "y_neg_sqrt3x") {
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.6, cy + r * Math.sqrt(3) * 0.6);
+        ctx.lineTo(cx + r * 0.6, cy - r * Math.sqrt(3) * 0.6);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // cos (x)
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(px, cy);
+      ctx.stroke();
+
+      // sin (y)
+      ctx.strokeStyle = "#e11d48";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(px, cy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      // 動径
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      // 点P
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      const modDeg = ((deg % 360) + 360) % 360;
+      const info = tableByMod[modDeg] || {
+        rad: `${modDeg}°`,
+        sin: Math.sin(rad).toFixed(2),
+        cos: Math.cos(rad).toFixed(2),
+        tan: Math.abs(Math.cos(rad)) < 1e-6 ? "定義なし" : Math.tan(rad).toFixed(2)
+      };
+
+      angleOut.textContent = `${deg}°（基準 ${modDeg}°）／ ${info.rad}`;
+      sinOut.textContent = info.sin;
+      cosOut.textContent = info.cos;
+      tanOut.textContent = info.tan;
+    }
+
+    slider.addEventListener("input", () => drawUnitCircle(Number(slider.value)));
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const deg = Number(btn.dataset.deg);
+        slider.value = deg;
+        drawUnitCircle(deg);
+      });
+    });
+    drawUnitCircle(30);
+
+    const questions = [
+      // 4-1
+      {
+        stage: "4-1",
+        q: "動径の回転する向きとして正しいものはどれ？",
+        choices: [
+          "正の角は反時計回り、負の角は時計回り",
+          "正の角は時計回り、負の角は反時計回り",
+          "どちらも時計回り",
+          "どちらも反時計回り"
+        ],
+        answer: 0,
+        note: "4-1 Point!：角が正のときは反時計回り、角が負のときは時計回りです。"
+      },
+      {
+        stage: "4-1",
+        q: "420° の動径が表す角を α + 360° × n（nは整数、0° ≦ α < 360°）の形で表すとどれ？",
+        choices: [
+          "60° + 360° × n",
+          "120° + 360° × n",
+          "300° + 360° × n",
+          "-60° + 360° × n"
+        ],
+        answer: 0,
+        note: "420° = 60° + 360° × 1 なので、60° + 360° × n（nは整数）です。"
+      },
+      {
+        stage: "4-1",
+        q: "-210° の動径が表す角を α + 360° × n（nは整数、0° ≦ α < 360°）の形で表すとどれ？",
+        choices: [
+          "150° + 360° × n",
+          "210° + 360° × n",
+          "30° + 360° × n",
+          "120° + 360° × n"
+        ],
+        answer: 0,
+        note: "-210° の動径は始線から反時計回りに 150° の位置にあるので、150° + 360° × n です。"
+      },
+      // 4-2
+      {
+        stage: "4-2",
+        q: "630° を弧度法で表すとどれ？",
+        choices: ["7π/2", "5π/2", "3π/2", "9π/2"],
+        answer: 0,
+        note: "630 × (π/180) = 63/18 π = 7/2 π（7π/2）です。"
+      },
+      {
+        stage: "4-2",
+        q: "-7π/4 を度数法で表すとどれ？",
+        choices: ["-315°", "-225°", "-135°", "-330°"],
+        answer: 0,
+        note: "π = 180° なので、(-7/4) × 180° = -7 × 45° = -315° です。"
+      },
+      {
+        stage: "4-2",
+        q: "半径 3、中心角 4π/3 の扇形の「弧の長さ l」と「面積 S」の組み合わせはどれ？",
+        choices: [
+          "l = 4π, S = 6π",
+          "l = 2π, S = 4π",
+          "l = 4π, S = 3π",
+          "l = 6π, S = 4π"
+        ],
+        answer: 0,
+        note: "l = 3 × (4π/3) = 4π、S = (1/2) × 3² × (4π/3) = 6π です。"
+      },
+      // 4-3
+      {
+        stage: "4-3",
+        q: "単位円上の点 P(x, y) について、正しい組み合わせはどれ？",
+        choices: [
+          "sin θ = y, cos θ = x, tan θ = y/x",
+          "sin θ = x, cos θ = y, tan θ = x/y",
+          "sin θ = y/x, cos θ = x, tan θ = y",
+          "sin θ = x, cos θ = y/x, tan θ = y"
+        ],
+        answer: 0,
+        note: "4-3 Point!：sin θ は y座標、cos θ は x座標、tan θ は y/x（傾き）です。"
+      },
+      {
+        stage: "4-3",
+        q: "cos(5π/6) の値はどれ？",
+        choices: ["-√3/2", "1/2", "-1/2", "√3/2"],
+        answer: 0,
+        note: "5π/6（150°）は第2象限で x座標が負なので、-√3/2 です。"
+      },
+      // 4-4
+      {
+        stage: "4-4",
+        q: "0 ≦ θ < 2π のとき、sin θ = -1/2 を満たす θ はどれ？",
+        choices: [
+          "7π/6, 11π/6",
+          "π/6, 5π/6",
+          "4π/3, 5π/3",
+          "5π/4, 7π/4"
+        ],
+        answer: 0,
+        note: "単位円で y = -1/2 の直線と交わるのは、第3象限の 7π/6 と第4象限の 11π/6 です。"
+      },
+      {
+        stage: "4-4",
+        q: "0 ≦ θ < 2π のとき、cos θ = 1/√2 を満たす θ はどれ？",
+        choices: [
+          "π/4, 7π/4",
+          "π/4, 3π/4",
+          "π/6, 11π/6",
+          "3π/4, 5π/4"
+        ],
+        answer: 0,
+        note: "x = 1/√2 の直線と単位円の交点は、第1象限の π/4 と第4象限の 7π/4 です。"
+      },
+      {
+        stage: "4-4",
+        q: "0 ≦ θ < 2π のとき、tan θ = -√3 を満たす θ はどれ？",
+        choices: [
+          "2π/3, 5π/3",
+          "π/3, 4π/3",
+          "5π/6, 11π/6",
+          "3π/4, 7π/4"
+        ],
+        answer: 0,
+        note: "傾きが -√3 になる直線 y = -√3x と単位円の交点は、2π/3 と 5π/3 です。"
+      },
+      // 4-5
+      {
+        stage: "4-5",
+        q: "θ が第3象限の角のとき、sin θ, cos θ, tan θ の符号の組み合わせはどれ？",
+        choices: [
+          "sin θ ＜ 0, cos θ ＜ 0, tan θ ＞ 0",
+          "sin θ ＜ 0, cos θ ＜ 0, tan θ ＜ 0",
+          "sin θ ＞ 0, cos θ ＜ 0, tan θ ＜ 0",
+          "sin θ ＜ 0, cos θ ＞ 0, tan θ ＜ 0"
+        ],
+        answer: 0,
+        note: "第3象限は x＜0, y＜0 なので sin＜0, cos＜0。tan = y/x は（負）÷（負）で正になります。"
+      },
+      {
+        stage: "4-5",
+        q: "sin θ = -1/5（θ は第3象限の角）のとき、cos θ の値はどれ？",
+        choices: [
+          "-2√6 / 5",
+          "2√6 / 5",
+          "-√24 / 5",
+          "-4/5"
+        ],
+        answer: 0,
+        note: "cos²θ = 1 - (-1/5)² = 24/25。第3象限なので cos θ ＜ 0 より -√(24/25) = -2√6 / 5 です。"
+      }
+    ];
+
+    let stage = "all";
+    let pool = [];
+    let idx = 0;
+    let score = 0;
+    let done = false;
+
+    const qProgress = document.getElementById("qProgress");
+    const qScoreEl = document.getElementById("qScore");
+    const qText = document.getElementById("qText");
+    const qChoices = document.getElementById("qChoices");
+    const qFeedback = document.getElementById("qFeedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const quizPlay = document.getElementById("quizPlay");
+    const quizEnd = document.getElementById("quizEnd");
+    const endScore = document.getElementById("endScore");
+    const endMsg = document.getElementById("endMsg");
+    const retryBtn = document.getElementById("retryBtn");
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startDrill() {
+      const base = stage === "all" ? questions : questions.filter((q) => q.stage === stage);
+      pool = shuffle(base).map((item) => {
+        const ansStr = item.choices[item.answer];
+        const mixed = shuffle(item.choices);
+        return {
+          q: item.q,
+          choices: mixed,
+          ansIdx: mixed.indexOf(ansStr),
+          ansStr,
+          note: item.note
+        };
+      });
+      idx = 0;
+      score = 0;
+      quizPlay.classList.remove("hidden");
+      quizEnd.classList.add("hidden");
+      renderQ();
+    }
+
+    function renderQ() {
+      done = false;
+      const item = pool[idx];
+      qProgress.textContent = `第 ${idx + 1} 問 / 全 ${pool.length} 問`;
+      qScoreEl.textContent = `正解：${score}`;
+      qText.textContent = item.q;
+      qFeedback.className = "feedback";
+      qFeedback.textContent = "";
+      nextBtn.classList.add("hidden");
+      nextBtn.textContent = idx === pool.length - 1 ? "結果を見る" : "次の問題へ";
+
+      qChoices.innerHTML = "";
+      item.choices.forEach((c, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = c;
+        btn.addEventListener("click", () => answerQ(i));
+        qChoices.appendChild(btn);
+      });
+    }
+
+    function answerQ(selected) {
+      if (done) return;
+      done = true;
+      const item = pool[idx];
+      const btns = qChoices.querySelectorAll(".choice-btn");
+      btns.forEach((b, i) => {
+        if (i === item.ansIdx) b.classList.add("correct");
+        else if (i === selected) b.classList.add("wrong");
+      });
+
+      if (selected === item.ansIdx) {
+        score++;
+        qScoreEl.textContent = `正解：${score}`;
+        qFeedback.className = "feedback show ok";
+        qFeedback.textContent = `⭕ 正解！ ${item.note}`;
+      } else {
+        qFeedback.className = "feedback show ng";
+        qFeedback.textContent = `❌ 不正解（正解：${item.ansStr}） ${item.note}`;
+      }
+      nextBtn.classList.remove("hidden");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (idx < pool.length - 1) {
+        idx++;
+        renderQ();
+      } else {
+        quizPlay.classList.add("hidden");
+        quizEnd.classList.remove("hidden");
+        endScore.textContent = `${score} / ${pool.length} 問正解`;
+        endMsg.textContent =
+          score === pool.length
+            ? "全問正解！教科書の基礎がしっかり身についています！"
+            : "間違えた問題は「1. 単位円シミュ」や「3. ポイントまとめ」を見てから再挑戦しよう！";
+      }
+    });
+
+    retryBtn.addEventListener("click", startDrill);
+    document.querySelectorAll(".stage-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".stage-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        stage = btn.dataset.stage;
+        startDrill();
+      });
+    });
+
+    startDrill();
+  </script>
+</body>
+</html>
